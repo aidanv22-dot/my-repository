@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Helper</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 25px 16px;
+  font-family: Arial, sans-serif;
+  background: #f3f5fa;
+  color: #202b40;
+}
+.container {
+  max-width: 600px;
+  margin: auto;
+}
+header {
+  background: #243b65;
+  color: white;
+  padding: 25px;
+  border-radius: 18px;
+  margin-bottom: 22px;
+}
+header p { color: #dce5f5; }
+h1 { margin: 0; }
+h2 { font-size: 20px; }
+form, .task {
+  background: white;
+  padding: 17px;
+  border-radius: 13px;
+  margin-bottom: 15px;
+}
+input, button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 9px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+input { border: 1px solid #ccd3df; }
+button {
+  border: none;
+  background: #345fa5;
+  color: white;
+  cursor: pointer;
+}
+.task {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.task input { width: auto; }
+.task span { flex: 1; }
+.task small { display: block; color: #68758a; }
+.task button {
+  width: auto;
+  background: #e9edf5;
+  color: #243b65;
+  margin: 0;
+}
+.completed { text-decoration: line-through; opacity: .5; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+<h1>School Helper 📚</h1>
+<p>Stay organized. Stay on track.</p>
+</header>
+
+<h2>Add an assignment</h2>
+
+<form id="taskForm">
+<input id="taskName" placeholder="Assignment name" required>
+<input id="subject" placeholder="Subject" required>
+<input id="dueDate" type="date" required>
+<button type="submit">Add Assignment</button>
+</form>
+
+<h2>My Assignments</h2>
+<div id="taskList"></div>
+
+<script>
+const form = document.getElementById("taskForm");
+const list = document.getElementById("taskList");
+
+let tasks = JSON.parse(localStorage.getItem("schoolTasks") || "[]");
+
+function saveTasks() {
+  localStorage.setItem("schoolTasks", JSON.stringify(tasks));
+}
+
+function renderTasks() {
+  list.innerHTML = "";
+
+  tasks.forEach((task, index) => {
+    const item = document.createElement("div");
+    item.className = "task";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = task.done;
+    checkbox.addEventListener("change", () => {
+      tasks[index].done = checkbox.checked;
+      saveTasks();
+      renderTasks();
+    });
+
+    const info = document.createElement("span");
+    const name = document.createElement("strong");
+    name.textContent = task.name;
+    if (task.done) name.className = "completed";
+
+    const details = document.createElement("small");
+    details.textContent = task.subject + " • Due " + task.due;
+
+    info.append(name, details);
+
+    const remove = document.createElement("button");
+    remove.textContent = "Delete";
+    remove.type = "button";
+    remove.addEventListener("click", () => {
+      tasks.splice(index, 1);
+      saveTasks();
+      renderTasks();
+    });
+
+    item.append(checkbox, info, remove);
+    list.appendChild(item);
+  });
+
+  if (tasks.length === 0) {
+    list.textContent = "No assignments yet. Add your first one!";
+  }
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  tasks.push({
+    name: document.getElementById("taskName").value,
+    subject: document.getElementById("subject").value,
+    due: document.getElementById("dueDate").value,
+    done: false
+  });
+
+  saveTasks();
+  renderTasks();
+  form.reset();
+});
+
+renderTasks();
+</script>
+</div>
+</body>
+</html>
